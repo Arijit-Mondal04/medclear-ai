@@ -3,19 +3,27 @@
 **Lab reports, in plain language.**  
 **Live Demo:** [https://medclear-ai.vercel.app](https://medclear-ai.vercel.app)
 
-MedClear AI is a patient-friendly medical lab report explainer designed to help patients and caregivers understand blood tests and diagnostic panels without medical jargon, anxiety, or unnecessary data exposure.
+MedClear AI is a patient-friendly medical lab report explainer built to help patients and caregivers understand blood tests and diagnostic panels without medical jargon, anxiety, or unnecessary data exposure.
+
+---
+
+## Data Transparency & Reviewer Guide
+
+- **Synthetic Demo Fixture:** The built-in one-click sample (`public/sample-lab-report.png` and the manual CBC preset) is a **Sample CBC Report (Synthetic Demo Data)** provided solely so reviewers can test the application immediately without needing a personal medical record.
+- **Live Multimodal Extraction (No Mocked Responses):** Every report—including the sample—is parsed dynamically in real time via `/api/analyze` using Google Gemini (`@google/genai`). Reviewers can upload **any** real or custom lab report image (PNG/JPG) or PDF (such as a CBC, Lipid Profile, Liver/Kidney Function Test, Thyroid Panel, or HbA1c sheet) to verify live extraction.
+- **Anti-Hallucination Guardrails:** System prompts instruct the model to extract only biomarkers, values, and reference intervals explicitly present on the uploaded document rather than inferring or fabricating missing numbers.
 
 ---
 
 ## Key Features
 
-- **Multimodal Report Parsing & Manual Entry:** Upload a photo or PDF of a lab report, load the built-in sample Complete Blood Count (CBC) report in one click, or enter biomarker values manually.
-- **Visual Biomarker Range Bars:** Every extracted parameter displays the measured value, clinical reference interval, status badge (`Normal`, `Borderline`, `High`, `Low`), and a visual range bar showing where the reading sits relative to standard thresholds.
-- **Plain-Language Insights & Doctor Questions:** Translates clinical terminology into accessible explanations alongside practical, context-aware questions to discuss with a physician at the next appointment.
+- **Multimodal Report Parsing & Manual Entry:** Upload a photo or PDF of a lab report, load the synthetic CBC sample in one click, or enter biomarker values manually.
+- **Visual Biomarker Range Bars:** Every extracted parameter displays the measured value, clinical reference interval, status badge (`Normal`, `Borderline`, `High`, `Low`), and a visual position bar relative to standard thresholds.
+- **Plain-Language Insights & Doctor Questions:** Translates clinical terminology into clear explanations alongside practical, context-aware questions to ask a physician at the next visit.
 - **Multilingual Explanations & Audio Read-Aloud:** Supports **English**, **Hindi (हिन्दी)**, and **Bengali (বাংলা)** across the workspace, paired with server-backed audio playback (`/api/tts`) for elderly patients, caregivers, and low-vision accessibility.
-- **Side-by-Side Report Comparison:** Compare two lab reports across visits to track changes and trends over time.
+- **Side-by-Side Report Comparison:** Compare two lab reports across visits via `/api/compare` to track how biomarkers change over time.
 - **Caregiver & Clinician Export:** One-click plain-text summary copy for sharing with family caregivers, plus clean print/PDF layouts for clinic visits.
-- **Session-Only Privacy & Non-Diagnostic Guardrails:** Processes reports in-memory for the active session without storing medical records in a persistent database, includes a one-click **Delete All Data** reset, and enforces educational, non-diagnostic clinical boundaries.
+- **Session-Only Privacy & Non-Diagnostic Guardrails:** Processes reports in-memory for the active browser session with no database persistence, includes a one-click **Delete All Data** wipe, and enforces educational, non-diagnostic boundaries.
 
 ---
 
@@ -51,26 +59,6 @@ MedClear AI is a patient-friendly medical lab report explainer designed to help 
    npm run dev
    ```
    Open [http://localhost:3000](http://localhost:3000) in your browser.
-
----
-
-## Project Structure
-
-```text
-src/
-├── app/
-│   ├── api/
-│   │   ├── analyze/route.ts    # Multimodal lab report extraction & plain-language explanation
-│   │   ├── compare/route.ts    # Multi-report trend comparison
-│   │   └── tts/route.ts        # Multilingual text-to-speech with MP3 fallback
-│   ├── icon.svg                # Brand favicon
-│   └── page.tsx                # Main application entry
-├── components/                 # Clinical Clarity UI, range bars, language & audio controls
-├── data/                       # Built-in sample CBC report data
-├── hooks/                      # Audio playback and session state hooks
-├── lib/                        # Server-side Gemini client, language configs, helpers
-└── types/                      # TypeScript interfaces for lab biomarkers & reports
-```
 
 ---
 

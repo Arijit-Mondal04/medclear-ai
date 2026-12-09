@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { FileText, MessageSquare } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
+import { SAMPLE_REPORT_HEADER } from '@/data/sampleReport';
 
 interface PreviewRow {
   id: string;
@@ -55,10 +56,10 @@ export function HeroSampleCard() {
     >
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-widest text-[#5A6C6C]">
-          <FileText className="h-3.5 w-3.5 text-[#133C3E]" aria-hidden="true" />
-          Sample Lab Report
+          <FileText className="h-3.5 w-3.5 shrink-0 text-[#133C3E]" aria-hidden="true" />
+          {SAMPLE_REPORT_HEADER.reportTitle}
         </span>
-        <span className="font-mono text-xs tabular-nums text-[#6B7B7B]">
+        <span className="shrink-0 font-mono text-xs tabular-nums text-[#6B7B7B]">
           01 / 01
         </span>
       </div>

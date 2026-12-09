@@ -479,7 +479,19 @@ export function ReportInputPanel({
                       : 'Auto-Load Sample Image'}
                   </motion.button>
                 </div>
+
+                <p
+                  onClick={(e) => e.stopPropagation()}
+                  className="mt-2.5 inline-flex items-center rounded-full border border-[#E3DFD5] bg-white/80 px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#5A6C6C]"
+                >
+                  Sample CBC Report (Synthetic Demo Data)
+                </p>
               </motion.div>
+
+              <p className="text-xs text-[#5A6C6C]">
+                Upload any real or custom lab report (PNG, JPG, PDF) for live AI
+                extraction &mdash; no pre-canned responses.
+              </p>
 
               {/* File Selected Bar */}
               <AnimatePresence>

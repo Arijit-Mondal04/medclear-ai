@@ -1,5 +1,10 @@
 import type { ManualTestEntry } from '@/types/report';
 
+export const SAMPLE_REPORT_HEADER = {
+  patientName: 'Sample Patient (Synthetic Demo)',
+  reportTitle: 'Sample CBC Report (Synthetic Demo Data)',
+} as const;
+
 export const SAMPLE_CBC_TESTS: ManualTestEntry[] = [
   {
     id: 'cbc-wbc',
