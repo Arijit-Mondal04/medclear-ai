@@ -255,13 +255,19 @@ export async function POST(request: Request) {
       body = await request.json();
     } catch {
       return NextResponse.json(
-        { error: 'Invalid JSON request body.' },
+        { error: 'Invalid request payload.' },
         { status: 400 }
       );
     }
 
-    const record =
-      body && typeof body === 'object' ? (body as Record<string, unknown>) : {};
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json(
+        { error: 'Invalid request payload.' },
+        { status: 400 }
+      );
+    }
+
+    const record = body as Record<string, unknown>;
     const rawText = typeof record.text === 'string' ? record.text.trim() : '';
     if (!rawText) {
       return NextResponse.json(

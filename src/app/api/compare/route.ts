@@ -12,12 +12,33 @@ import {
 import { normalizeSupportedLanguage } from '@/lib/languages';
 import type { ComparisonResponse, ExtractedTestItem } from '@/types/report';
 
+function isValidIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  return (
+    parsed.getUTCFullYear() === year &&
+    parsed.getUTCMonth() === month - 1 &&
+    parsed.getUTCDate() === day
+  );
+}
+
 async function resolveReportTests(
   formData: FormData,
   prefix: 'earlier' | 'newer',
   label: string
 ): Promise<{ tests: ExtractedTestItem[] } | { errorResponse: NextResponse }> {
-  const mode = String(formData.get(`${prefix}Mode`) ?? 'manual');
+  const rawMode = formData.get(`${prefix}Mode`);
+  const mode = rawMode === null ? 'manual' : String(rawMode);
+
+  if (mode !== 'upload' && mode !== 'manual') {
+    return {
+      errorResponse: NextResponse.json(
+        { error: `Invalid input mode specified for ${label}.` },
+        { status: 400 }
+      ),
+    };
+  }
 
   if (mode === 'upload') {
     const validated = await validateAndReadUploadedFile(
@@ -86,12 +107,21 @@ export async function POST(request: Request) {
     const contentType = request.headers.get('content-type') || '';
     if (!contentType.includes('multipart/form-data')) {
       return NextResponse.json(
-        { error: 'Unsupported Content-Type. Expected multipart/form-data.' },
-        { status: 415 }
+        { error: 'Invalid or empty request payload. Expected multipart/form-data.' },
+        { status: 400 }
       );
     }
 
-    const formData = await request.formData();
+    let formData: FormData;
+    try {
+      formData = await request.formData();
+    } catch {
+      return NextResponse.json(
+        { error: 'Invalid request payload.' },
+        { status: 400 }
+      );
+    }
+
     const earlierDate = String(formData.get('earlierDate') ?? '').trim();
     const newerDate = String(formData.get('newerDate') ?? '').trim();
     const language = normalizeSupportedLanguage(formData.get('language'));
@@ -99,6 +129,13 @@ export async function POST(request: Request) {
     if (!earlierDate || !newerDate) {
       return NextResponse.json(
         { error: 'Please select dates for both the Earlier and Newer reports.' },
+        { status: 400 }
+      );
+    }
+
+    if (!isValidIsoDate(earlierDate) || !isValidIsoDate(newerDate)) {
+      return NextResponse.json(
+        { error: 'Invalid date format. Expected YYYY-MM-DD for both reports.' },
         { status: 400 }
       );
     }

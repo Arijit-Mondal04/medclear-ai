@@ -12,13 +12,24 @@ import {
 import { normalizeSupportedLanguage } from '@/lib/languages';
 import type { AnalysisResponse } from '@/types/report';
 
+const SUPPORTED_REPORT_MIME_TYPES = new Set([
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+  'application/pdf',
+]);
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
 function isValidExistingAnalysis(value: unknown): value is AnalysisResponse {
-  if (!value || typeof value !== 'object') return false;
-  const candidate = value as Record<string, unknown>;
+  if (!isPlainObject(value)) return false;
   return (
-    Array.isArray(candidate.tests) &&
-    typeof candidate.overallSummary === 'string' &&
-    Array.isArray(candidate.doctorQuestions)
+    Array.isArray(value.tests) &&
+    typeof value.overallSummary === 'string' &&
+    value.overallSummary.trim().length > 0 &&
+    Array.isArray(value.doctorQuestions)
   );
 }
 
@@ -27,7 +38,16 @@ export async function POST(request: Request) {
     const contentType = request.headers.get('content-type') || '';
 
     if (contentType.includes('multipart/form-data')) {
-      const formData = await request.formData();
+      let formData: FormData;
+      try {
+        formData = await request.formData();
+      } catch {
+        return NextResponse.json(
+          { error: 'Invalid request payload.' },
+          { status: 400 }
+        );
+      }
+
       const language = normalizeSupportedLanguage(formData.get('language'));
       const validated = await validateAndReadUploadedFile(
         formData.get('file'),
@@ -36,6 +56,16 @@ export async function POST(request: Request) {
 
       if ('errorResponse' in validated) {
         return validated.errorResponse;
+      }
+
+      if (!SUPPORTED_REPORT_MIME_TYPES.has(validated.mimeType)) {
+        return NextResponse.json(
+          {
+            error:
+              'Unsupported file type. Allowed formats: PNG, JPEG, WEBP, or PDF.',
+          },
+          { status: 400 }
+        );
       }
 
       const result = await analyzeUploadedReport(
@@ -55,18 +85,30 @@ export async function POST(request: Request) {
         body = await request.json();
       } catch {
         return NextResponse.json(
-          { error: 'Invalid JSON request body.' },
+          { error: 'Invalid request payload.' },
           { status: 400 }
         );
       }
 
-      const record =
-        body && typeof body === 'object' ? (body as Record<string, unknown>) : {};
-      const language = normalizeSupportedLanguage(record.language);
+      if (!isPlainObject(body)) {
+        return NextResponse.json(
+          { error: 'Invalid request payload.' },
+          { status: 400 }
+        );
+      }
 
-      if (isValidExistingAnalysis(record.existingAnalysis)) {
+      const language = normalizeSupportedLanguage(body.language);
+
+      if (body.existingAnalysis !== undefined) {
+        if (!isValidExistingAnalysis(body.existingAnalysis)) {
+          return NextResponse.json(
+            { error: 'Invalid existing analysis payload.' },
+            { status: 400 }
+          );
+        }
+
         const translated = await translateAnalysisResult(
-          record.existingAnalysis,
+          body.existingAnalysis,
           language
         );
         return NextResponse.json(translated, {
@@ -75,7 +117,7 @@ export async function POST(request: Request) {
         });
       }
 
-      const validEntries = sanitizeManualEntries(record.tests);
+      const validEntries = sanitizeManualEntries(body.tests);
       if (validEntries.length === 0) {
         return NextResponse.json(
           { error: 'Please enter at least one test with a Test Name and Result.' },
@@ -91,8 +133,11 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json(
-      { error: 'Unsupported Content-Type. Expected multipart/form-data or application/json.' },
-      { status: 415 }
+      {
+        error:
+          'Invalid or empty request payload. Expected multipart/form-data or application/json.',
+      },
+      { status: 400 }
     );
   } catch (error) {
     return handleGeminiRouteError(error);

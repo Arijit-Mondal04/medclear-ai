@@ -21,9 +21,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'MedClear AI | Patient-Friendly Medical Report Explainer',
+  title: 'MedClear AI — Lab Reports in Plain Language',
   description:
-    'Understand your lab results in calm, plain language. Educational medical report explainer with zero server storage.',
+    'Patient-friendly lab report explainer providing plain-language biomarker insights, range indicators, report comparisons, and doctor questions in English, Hindi, and Bengali with session-only, in-memory privacy and zero server storage.',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

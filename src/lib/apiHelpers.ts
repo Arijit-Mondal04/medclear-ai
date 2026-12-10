@@ -7,7 +7,6 @@ export const ALLOWED_MIME_TYPES = new Set([
   'application/pdf',
   'image/png',
   'image/jpeg',
-  'image/jpg',
   'image/webp',
 ]);
 
@@ -16,13 +15,15 @@ export function normalizeMimeType(mimeType: string, fileName: string): string {
   if (normalized === 'image/jpg') return 'image/jpeg';
   if (ALLOWED_MIME_TYPES.has(normalized)) return normalized;
 
-  const lowerName = fileName.toLowerCase();
-  if (lowerName.endsWith('.pdf')) return 'application/pdf';
-  if (lowerName.endsWith('.png')) return 'image/png';
-  if (lowerName.endsWith('.jpg') || lowerName.endsWith('.jpeg')) {
-    return 'image/jpeg';
+  if (!normalized || normalized === 'application/octet-stream') {
+    const lowerName = fileName.toLowerCase();
+    if (lowerName.endsWith('.pdf')) return 'application/pdf';
+    if (lowerName.endsWith('.png')) return 'image/png';
+    if (lowerName.endsWith('.jpg') || lowerName.endsWith('.jpeg')) {
+      return 'image/jpeg';
+    }
+    if (lowerName.endsWith('.webp')) return 'image/webp';
   }
-  if (lowerName.endsWith('.webp')) return 'image/webp';
 
   return normalized;
 }
