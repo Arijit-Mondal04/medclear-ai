@@ -64,14 +64,15 @@ export function LanguageSelector({
         disabled={disabled}
         aria-haspopup="listbox"
         aria-expanded={open}
+        aria-label={`Select report language (current: ${currentOption.label})`}
         onClick={() => setOpen((prev) => !prev)}
         whileHover={!disabled ? { y: -0.5 } : undefined}
         whileTap={!disabled ? { y: 1 } : undefined}
         transition={{ duration: 0.12 }}
-        className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors duration-120 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
+        className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors duration-120 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
           isHero
-            ? 'border-white/15 bg-white/10 text-white hover:bg-white/15 focus-visible:outline-white'
-            : 'border-[#E3DFD5] bg-[#FAF9F6] text-[#102424] hover:bg-[#D8E6E0]/50 focus-visible:outline-[#133C3E]'
+            ? 'border-white/15 bg-white/10 text-white hover:bg-white/15 focus-visible:ring-white'
+            : 'border-[#E3DFD5] bg-[#FAF9F6] text-[#102424] hover:bg-[#D8E6E0]/50 focus-visible:ring-[#133C3E]'
         }`}
       >
         <Globe
@@ -116,7 +117,7 @@ export function LanguageSelector({
                       onChange(lang.code);
                       setOpen(false);
                     }}
-                    className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm transition-colors duration-120 ${
+                    className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm transition-colors duration-120 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#133C3E] ${
                       isSelected
                         ? 'bg-[#F4F2EC] font-semibold text-[#133C3E]'
                         : 'font-medium text-[#102424] hover:bg-[#FAF9F6]'

@@ -25,10 +25,17 @@ export function ReadAloudButton({
       onClick={onClick}
       aria-pressed={isActive}
       aria-busy={isLoading}
+      aria-label={
+        isLoading
+          ? 'Generating audio'
+          : isPlaying
+            ? 'Stop reading aloud'
+            : 'Read summary aloud'
+      }
       whileHover={{ y: -0.5 }}
       whileTap={{ y: 1 }}
       transition={{ duration: 0.12 }}
-      className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border font-semibold transition-colors duration-120 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#133C3E] ${
+      className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border font-semibold transition-colors duration-120 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#133C3E] focus-visible:ring-offset-2 ${
         size === 'sm' ? 'px-3 py-1.5 text-xs' : 'px-3.5 py-2 text-xs'
       } ${
         isPlaying

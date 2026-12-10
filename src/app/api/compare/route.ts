@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
 import {
   handleGeminiRouteError,
+  MAX_FILE_BYTES,
   sanitizeManualEntries,
   validateAndReadUploadedFile,
+  validateRequestSize,
 } from '@/lib/apiHelpers';
 import { compareTestLists } from '@/lib/compare';
 import {
@@ -111,6 +113,9 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+
+    const sizeError = validateRequestSize(request, MAX_FILE_BYTES * 2 + 128 * 1024);
+    if (sizeError) return sizeError;
 
     let formData: FormData;
     try {

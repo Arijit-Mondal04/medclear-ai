@@ -1,6 +1,10 @@
 import { GoogleGenAI } from '@google/genai';
 import { NextResponse } from 'next/server';
-import { handleGeminiRouteError } from '@/lib/apiHelpers';
+import {
+  handleGeminiRouteError,
+  MAX_FILE_BYTES,
+  validateRequestSize,
+} from '@/lib/apiHelpers';
 import {
   getLanguageOption,
   normalizeSupportedLanguage,
@@ -250,6 +254,9 @@ async function synthesizeGeminiAudio(
 
 export async function POST(request: Request) {
   try {
+    const sizeError = validateRequestSize(request, MAX_FILE_BYTES);
+    if (sizeError) return sizeError;
+
     let body: unknown;
     try {
       body = await request.json();

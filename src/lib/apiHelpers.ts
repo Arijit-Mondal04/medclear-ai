@@ -103,15 +103,44 @@ export function sanitizeManualEntries(rawTests: unknown): ManualTestEntry[] {
     }));
 }
 
+export function validateRequestSize(
+  request: Request,
+  maxBytes = MAX_FILE_BYTES
+): NextResponse | null {
+  const rawLength = request.headers.get('content-length');
+  if (!rawLength) return null;
+
+  const contentLength = Number(rawLength);
+  if (!Number.isFinite(contentLength) || contentLength < 0) {
+    return NextResponse.json(
+      { error: 'Invalid Content-Length header.' },
+      { status: 400 }
+    );
+  }
+
+  if (contentLength > maxBytes) {
+    return NextResponse.json(
+      { error: 'Request payload exceeds the 10 MB size limit.' },
+      { status: 400 }
+    );
+  }
+
+  return null;
+}
+
 export function handleGeminiRouteError(error: unknown): NextResponse {
   console.error('Gemini API route error:', error);
 
-  const message =
+  const rawMessage =
     error instanceof Error && error.message
       ? error.message
       : typeof error === 'string' && error.trim()
         ? error
         : 'Analysis failed';
 
-  return NextResponse.json({ error: message }, { status: 500 });
+  const firstLine = rawMessage.split('\n')[0]?.trim() || 'Analysis failed';
+  const safeMessage =
+    firstLine.length > 300 ? `${firstLine.slice(0, 297)}...` : firstLine;
+
+  return NextResponse.json({ error: safeMessage }, { status: 500 });
 }

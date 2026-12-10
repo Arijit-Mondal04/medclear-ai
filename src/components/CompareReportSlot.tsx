@@ -123,6 +123,7 @@ export function CompareReportSlot({
               id={`compare-file-${slotId}`}
               type="file"
               accept=".pdf,image/png,image/jpeg,image/webp"
+              aria-label={`Upload lab report file for ${title}`}
               disabled={disabled}
               onChange={(e) => {
                 const f = e.target.files?.[0] ?? null;
@@ -163,7 +164,7 @@ export function CompareReportSlot({
                   type="button"
                   onClick={() => onFileChange(null)}
                   aria-label={`Remove ${state.file.name}`}
-                  className="rounded-lg p-1 text-[#5A6C6C] hover:bg-[#F4F2EC] hover:text-rose-700"
+                  className="rounded-lg p-1 text-[#5A6C6C] hover:bg-[#F4F2EC] hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#133C3E]"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -256,8 +257,8 @@ export function CompareReportSlot({
                     type="button"
                     disabled={disabled}
                     onClick={() => onRemoveRow(row.id)}
-                    aria-label={`Remove row ${idx + 1}`}
-                    className="rounded-lg p-1 text-[#8E9A97] hover:bg-rose-50 hover:text-rose-700"
+                    aria-label={`Remove row ${idx + 1} from ${title}`}
+                    className="rounded-lg p-1 text-[#8E9A97] hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#133C3E]"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>

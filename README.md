@@ -39,7 +39,7 @@ MedClear AI is a patient-friendly medical lab report explainer built to help pat
 
 1. **Clone the repository:**
    ```bash
-   git clone [https://github.com/](https://github.com/)<your-github-username>/medclear-ai.git
+   git clone https://github.com/Arijit-Mondal04/medclear-ai.git
    cd medclear-ai
    ```
 

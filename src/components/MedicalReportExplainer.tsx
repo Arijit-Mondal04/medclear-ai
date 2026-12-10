@@ -34,7 +34,7 @@ import {
   SAMPLE_CBC_TESTS,
   SAMPLE_COMPARISON_REPORTS,
 } from '@/data/sampleReport';
-import type { SupportedLanguage } from '@/lib/languages';
+import { getLanguageOption, type SupportedLanguage } from '@/lib/languages';
 import type {
   AnalysisResponse,
   ComparisonResponse,
@@ -836,6 +836,25 @@ export function MedicalReportExplainer() {
                 </div>
               </div>
             )}
+
+            <div
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+              className="sr-only"
+            >
+              {isAnalyzing
+                ? 'Analyzing lab report...'
+                : isTranslating
+                  ? 'Translating lab report explanation...'
+                  : isComparing
+                    ? 'Comparing lab reports...'
+                    : isCompareMode && comparisonResults
+                      ? `Comparison ready in ${getLanguageOption(comparisonLanguage).label} with ${comparisonResults.matchedTests.length} matched tests.`
+                      : !isCompareMode && results
+                        ? `Lab report explanation ready in ${getLanguageOption(resultsLanguage).label} with ${results.tests.length} test results.`
+                        : ''}
+            </div>
 
             <AnimatePresence>
               {errorMessage && (

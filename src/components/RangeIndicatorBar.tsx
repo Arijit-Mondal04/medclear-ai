@@ -209,7 +209,15 @@ export function RangeIndicatorBar({
   }
 
   return (
-    <div className="mt-2 w-36 sm:w-44" aria-label={layout.ariaLabel}>
+    <div
+      className="mt-2 w-36 sm:w-44"
+      role="progressbar"
+      aria-label={layout.ariaLabel}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(layout.dotPct)}
+      aria-valuetext={`${value} (${layout.ariaLabel})`}
+    >
       <div className="relative h-2 w-full rounded-full bg-[#ECE8DE] print:border print:border-slate-300">
         <div className="flex h-full w-full overflow-hidden rounded-full">
           {layout.segments.map((seg, idx) => (

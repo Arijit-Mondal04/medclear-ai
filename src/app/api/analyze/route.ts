@@ -1,8 +1,10 @@
 import { NextResponse } from 'next/server';
 import {
   handleGeminiRouteError,
+  MAX_FILE_BYTES,
   sanitizeManualEntries,
   validateAndReadUploadedFile,
+  validateRequestSize,
 } from '@/lib/apiHelpers';
 import {
   analyzeManualTests,
@@ -38,6 +40,8 @@ export async function POST(request: Request) {
     const contentType = request.headers.get('content-type') || '';
 
     if (contentType.includes('multipart/form-data')) {
+      const sizeError = validateRequestSize(request, MAX_FILE_BYTES + 64 * 1024);
+      if (sizeError) return sizeError;
       let formData: FormData;
       try {
         formData = await request.formData();
@@ -80,6 +84,8 @@ export async function POST(request: Request) {
     }
 
     if (contentType.includes('application/json')) {
+      const sizeError = validateRequestSize(request, MAX_FILE_BYTES);
+      if (sizeError) return sizeError;
       let body: unknown;
       try {
         body = await request.json();
