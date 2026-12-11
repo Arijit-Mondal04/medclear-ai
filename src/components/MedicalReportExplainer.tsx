@@ -34,6 +34,12 @@ import {
   SAMPLE_CBC_TESTS,
   SAMPLE_COMPARISON_REPORTS,
 } from '@/data/sampleReport';
+import {
+  compressImageForUpload,
+  IMAGE_RECOMPRESS_THRESHOLD_BYTES,
+  parseApiResponseSafe,
+  validateUploadPayloadSize,
+} from '@/lib/imageCompression';
 import { getLanguageOption, type SupportedLanguage } from '@/lib/languages';
 import type {
   AnalysisResponse,
@@ -390,8 +396,19 @@ export function MedicalReportExplainer() {
           setIsAnalyzing(false);
           return;
         }
+        const uploadFile =
+          selectedFile.type.toLowerCase().startsWith('image/') &&
+          selectedFile.size > IMAGE_RECOMPRESS_THRESHOLD_BYTES
+            ? await compressImageForUpload(selectedFile)
+            : selectedFile;
+        const sizeValidation = validateUploadPayloadSize(uploadFile);
+        if (!sizeValidation.valid) {
+          setErrorMessage(sizeValidation.error);
+          setIsAnalyzing(false);
+          return;
+        }
         const formData = new FormData();
-        formData.append('file', selectedFile);
+        formData.append('file', uploadFile);
         formData.append('language', targetLanguage);
         response = await fetch('/api/analyze', {
           method: 'POST',
@@ -418,20 +435,17 @@ export function MedicalReportExplainer() {
         });
       }
 
-      const payload = (await response.json()) as
-        | AnalysisResponse
-        | { error?: string };
+      const parsedResult = await parseApiResponseSafe<AnalysisResponse>(
+        response,
+        'Unable to analyze the lab report. Please try again.'
+      );
 
-      if (!response.ok) {
-        const msg =
-          'error' in payload && typeof payload.error === 'string'
-            ? payload.error
-            : 'Unable to analyze the lab report. Please try again.';
-        setErrorMessage(msg);
+      if (!parsedResult.ok) {
+        setErrorMessage(parsedResult.error);
         return;
       }
 
-      const data = payload as AnalysisResponse;
+      const data = parsedResult.data;
       setResults(data);
       setResultsLanguage(targetLanguage);
 
@@ -488,7 +502,18 @@ export function MedicalReportExplainer() {
           setIsComparing(false);
           return;
         }
-        formData.append('earlierFile', compareEarlier.file);
+        const earlierFile =
+          compareEarlier.file.type.toLowerCase().startsWith('image/') &&
+          compareEarlier.file.size > IMAGE_RECOMPRESS_THRESHOLD_BYTES
+            ? await compressImageForUpload(compareEarlier.file)
+            : compareEarlier.file;
+        const sizeCheck = validateUploadPayloadSize(earlierFile);
+        if (!sizeCheck.valid) {
+          setErrorMessage(sizeCheck.error);
+          setIsComparing(false);
+          return;
+        }
+        formData.append('earlierFile', earlierFile);
       } else {
         formData.append('earlierTests', JSON.stringify(compareEarlier.tests));
       }
@@ -500,7 +525,18 @@ export function MedicalReportExplainer() {
           setIsComparing(false);
           return;
         }
-        formData.append('newerFile', compareNewer.file);
+        const newerFile =
+          compareNewer.file.type.toLowerCase().startsWith('image/') &&
+          compareNewer.file.size > IMAGE_RECOMPRESS_THRESHOLD_BYTES
+            ? await compressImageForUpload(compareNewer.file)
+            : compareNewer.file;
+        const sizeCheck = validateUploadPayloadSize(newerFile);
+        if (!sizeCheck.valid) {
+          setErrorMessage(sizeCheck.error);
+          setIsComparing(false);
+          return;
+        }
+        formData.append('newerFile', newerFile);
       } else {
         formData.append('newerTests', JSON.stringify(compareNewer.tests));
       }
@@ -510,20 +546,17 @@ export function MedicalReportExplainer() {
         body: formData,
       });
 
-      const payload = (await response.json()) as
-        | ComparisonResponse
-        | { error?: string };
+      const parsedResult = await parseApiResponseSafe<ComparisonResponse>(
+        response,
+        'Unable to compare the lab reports. Please try again.'
+      );
 
-      if (!response.ok) {
-        const msg =
-          'error' in payload && typeof payload.error === 'string'
-            ? payload.error
-            : 'Unable to compare the lab reports. Please try again.';
-        setErrorMessage(msg);
+      if (!parsedResult.ok) {
+        setErrorMessage(parsedResult.error);
         return;
       }
 
-      setComparisonResults(payload as ComparisonResponse);
+      setComparisonResults(parsedResult.data);
       setComparisonLanguage(targetLanguage);
     } catch {
       setErrorMessage(
@@ -553,20 +586,17 @@ export function MedicalReportExplainer() {
         }),
       });
 
-      const payload = (await response.json()) as
-        | AnalysisResponse
-        | { error?: string };
+      const parsedResult = await parseApiResponseSafe<AnalysisResponse>(
+        response,
+        'Unable to translate the displayed results. Please try again.'
+      );
 
-      if (!response.ok) {
-        const msg =
-          'error' in payload && typeof payload.error === 'string'
-            ? payload.error
-            : 'Unable to translate the displayed results. Please try again.';
-        setErrorMessage(msg);
+      if (!parsedResult.ok) {
+        setErrorMessage(parsedResult.error);
         return;
       }
 
-      setResults(payload as AnalysisResponse);
+      setResults(parsedResult.data);
       setResultsLanguage(targetLanguage);
     } catch {
       setErrorMessage(

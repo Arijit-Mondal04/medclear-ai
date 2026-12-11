@@ -21,6 +21,7 @@ import {
   type CompareReportInputState,
   type ReportSlotMode,
 } from '@/components/CompareReportSlot';
+import { compressImageForUpload } from '@/lib/imageCompression';
 import type { SupportedLanguage } from '@/lib/languages';
 import type { ManualTestEntry } from '@/types/report';
 
@@ -142,12 +143,14 @@ export function ReportInputPanel({
   isComparing,
 }: ReportInputPanelProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const selectionSeqRef = useRef(0);
   const [isDragging, setIsDragging] = useState(false);
   const [unsupportedFileError, setUnsupportedFileError] = useState(false);
   const [isAutoLoadingSample, setIsAutoLoadingSample] = useState(false);
+  const [isCompressingFile, setIsCompressingFile] = useState(false);
   const [progressStageIdx, setProgressStageIdx] = useState(0);
 
-  const isBusy = isAnalyzing || isComparing;
+  const isBusy = isAnalyzing || isComparing || isCompressingFile;
 
   // Timed progressive analyzing feedback (0-1.5s, 1.5-4s, 4s+)
   useEffect(() => {
@@ -180,20 +183,39 @@ export function ReportInputPanel({
     }
   }
 
-  function processSelectedFile(file: File | null) {
+  async function processSelectedFile(file: File | null) {
+    const seq = ++selectionSeqRef.current;
+
     if (!file) {
       setUnsupportedFileError(false);
+      setIsCompressingFile(false);
       onFileChange(null);
       return;
     }
 
     if (!isSupportedReportFile(file)) {
       setUnsupportedFileError(true);
+      setIsCompressingFile(false);
       onFileChange(null);
       return;
     }
 
     setUnsupportedFileError(false);
+
+    if (file.type.toLowerCase().startsWith('image/')) {
+      setIsCompressingFile(true);
+      try {
+        const prepared = await compressImageForUpload(file);
+        if (seq !== selectionSeqRef.current) return;
+        onFileChange(prepared);
+      } finally {
+        if (seq === selectionSeqRef.current) {
+          setIsCompressingFile(false);
+        }
+      }
+      return;
+    }
+
     onFileChange(file);
   }
 

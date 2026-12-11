@@ -3,6 +3,7 @@
 import { useRef } from 'react';
 import { Calendar, FileText, Plus, Trash2, Upload, X } from 'lucide-react';
 import { motion } from 'motion/react';
+import { compressImageForUpload } from '@/lib/imageCompression';
 import type { ManualTestEntry } from '@/types/report';
 
 export type ReportSlotMode = 'upload' | 'manual';
@@ -125,9 +126,14 @@ export function CompareReportSlot({
               accept=".pdf,image/png,image/jpeg,image/webp"
               aria-label={`Upload lab report file for ${title}`}
               disabled={disabled}
-              onChange={(e) => {
+              onChange={async (e) => {
                 const f = e.target.files?.[0] ?? null;
-                onFileChange(f);
+                if (f && f.type.toLowerCase().startsWith('image/')) {
+                  const compressed = await compressImageForUpload(f);
+                  onFileChange(compressed);
+                } else {
+                  onFileChange(f);
+                }
               }}
               className="sr-only"
             />

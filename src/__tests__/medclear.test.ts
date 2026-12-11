@@ -17,6 +17,14 @@ import {
 } from '@/lib/apiHelpers';
 import { compareTestLists } from '@/lib/compare';
 import {
+  compressImageForUpload,
+  computeScaledDimensions,
+  MAX_NON_IMAGE_UPLOAD_BYTES,
+  parseApiResponseSafe,
+  PDF_UPLOAD_LIMIT_ERROR,
+  validateUploadPayloadSize,
+} from '@/lib/imageCompression';
+import {
   getLanguageOption,
   normalizeSupportedLanguage,
   SUPPORTED_LANGUAGES,
@@ -302,5 +310,72 @@ describe('API Input & MIME Validation Helpers (apiHelpers.ts)', () => {
     });
     const badCompareRes = await comparePost(badCompareReq);
     expect(badCompareRes.status).toBe(400);
+  });
+});
+
+describe('Upload Compression & Payload Guards (imageCompression.ts)', () => {
+  it('scales image dimensions proportionally so the longest edge is at most 1800px', () => {
+    expect(computeScaledDimensions(4000, 3000)).toEqual({
+      width: 1800,
+      height: 1350,
+    });
+    expect(computeScaledDimensions(1500, 3000)).toEqual({
+      width: 900,
+      height: 1800,
+    });
+    expect(computeScaledDimensions(1200, 900)).toEqual({
+      width: 1200,
+      height: 900,
+    });
+  });
+
+  it('rejects PDFs exceeding 3.2 MB with a clear limit message and leaves PDFs untouched', async () => {
+    const oversizedPdf = new File(
+      [new Uint8Array(MAX_NON_IMAGE_UPLOAD_BYTES + 1)],
+      'big-report.pdf',
+      { type: 'application/pdf' }
+    );
+    expect(validateUploadPayloadSize(oversizedPdf)).toEqual({
+      valid: false,
+      error: PDF_UPLOAD_LIMIT_ERROR,
+    });
+
+    const validPdf = new File([new Uint8Array(1024)], 'small-report.pdf', {
+      type: 'application/pdf',
+    });
+    expect(validateUploadPayloadSize(validPdf)).toEqual({ valid: true });
+    expect(await compressImageForUpload(validPdf)).toBe(validPdf);
+  });
+
+  it('safely parses HTTP 413 and non-JSON gateway errors without throwing', async () => {
+    const res413 = new Response('Request Entity Too Large', { status: 413 });
+    const parsed413 = await parseApiResponseSafe(res413, 'Fallback');
+    expect(parsed413.ok).toBe(false);
+    if (!parsed413.ok) {
+      expect(parsed413.error).toContain('4.5 MB');
+    }
+
+    const resHtml502 = new Response('<html><body>Bad Gateway</body></html>', {
+      status: 502,
+      headers: { 'Content-Type': 'text/html' },
+    });
+    const parsed502 = await parseApiResponseSafe(resHtml502, 'Fallback error');
+    expect(parsed502).toEqual({ ok: false, error: 'Fallback error' });
+
+    const resJsonErr = new Response(JSON.stringify({ error: 'Invalid input' }), {
+      status: 400,
+    });
+    expect(await parseApiResponseSafe(resJsonErr, 'Fallback')).toEqual({
+      ok: false,
+      error: 'Invalid input',
+    });
+
+    const resJsonOk = new Response(JSON.stringify({ tests: [] }), {
+      status: 200,
+    });
+    expect(await parseApiResponseSafe(resJsonOk, 'Fallback')).toEqual({
+      ok: true,
+      data: { tests: [] },
+    });
   });
 });
